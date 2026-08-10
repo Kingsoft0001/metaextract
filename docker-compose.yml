@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: cyberspider_app
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - FLASK_SECRET_KEY=${FLASK_SECRET_KEY:-super_secret_production_key_2026}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - HIBP_API_KEY=${HIBP_API_KEY}
+    volumes:
+      - ./cyber_suite.db:/app/cyber_suite.db
+      - ./uploads:/app/uploads
+      - ./logs:/app/logs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

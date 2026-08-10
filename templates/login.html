@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBERSPIDER // AUTHENTICATION GATEWAY</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Orbitron:wght@600;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        body { display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; background: #050811; }
+        .auth-container { width: 100%; max-width: 440px; padding: 20px; z-index: 10; }
+        .auth-card { background: rgba(15, 23, 42, 0.95); border: 1px solid var(--neon-cyan); box-shadow: 0 0 30px rgba(0, 243, 255, 0.25); border-radius: 12px; padding: 32px; text-align: center; }
+        .auth-logo { font-size: 48px; margin-bottom: 12px; }
+        .auth-title { font-family: 'Orbitron', sans-serif; font-size: 22px; color: #fff; letter-spacing: 2px; margin-bottom: 6px; }
+        .auth-subtitle { font-family: 'Fira Code', monospace; font-size: 11px; color: var(--neon-cyan); margin-bottom: 24px; }
+        .auth-form { display: flex; flex-direction: column; gap: 16px; text-align: left; }
+        .auth-form label { font-family: 'Fira Code', monospace; font-size: 12px; color: var(--text-dim); }
+        .auth-btn { width: 100%; padding: 14px; margin-top: 8px; font-size: 14px; }
+        .auth-toggle { margin-top: 20px; font-size: 13px; color: #94a3b8; font-family: 'Fira Code', monospace; }
+        .auth-toggle a { color: var(--neon-cyan); cursor: pointer; text-decoration: underline; }
+        .error-msg { background: rgba(255, 0, 85, 0.15); border: 1px solid var(--neon-red); color: var(--neon-red); padding: 10px; border-radius: 6px; font-size: 12px; font-family: 'Fira Code', monospace; margin-bottom: 16px; }
+    </style>
+</head>
+<body class="cyber-theme">
+    <canvas id="matrixCanvas"></canvas>
+    <div class="scanline"></div>
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-logo"><i class="fa-solid fa-user-shield glow-cyan text-cyan"></i></div>
+            <h1 class="auth-title">CYBERSPIDER</h1>
+            <p class="auth-subtitle">// AUTHENTICATION GATEWAY</p>
+
+            {% if error %}
+            <div class="error-msg"><i class="fa-solid fa-triangle-exclamation"></i> {{ error }}</div>
+            {% endif %}
+
+            <!-- LOGIN FORM -->
+            <form id="loginForm" action="/login" method="POST" class="auth-form">
+                <div>
+                    <label><i class="fa-solid fa-user"></i> USERNAME OR EMAIL</label>
+                    <input type="text" name="username" class="cyber-input form-input" required placeholder="Enter username or email...">
+                </div>
+                <div>
+                    <label><i class="fa-solid fa-lock"></i> PASSWORD</label>
+                    <input type="password" name="password" class="cyber-input form-input" required placeholder="Enter password...">
+                </div>
+                <button type="submit" class="cyber-btn btn-demo auth-btn"><i class="fa-solid fa-right-to-bracket"></i> ACCESS MAINFRAME</button>
+            </form>
+
+            <div class="auth-toggle">
+                Forgot Password? <a href="/reset_password">Reset Password Here</a><br><br>
+                Don't have an account? <a onclick="toggleAuthMode()">Register Access</a>
+            </div>
+
+
+            <!-- REGISTER FORM (HIDDEN BY DEFAULT) -->
+            <form id="regForm" action="/register" method="POST" class="auth-form hidden" style="margin-top:20px;">
+                <div>
+                    <label><i class="fa-solid fa-user-plus"></i> NEW USERNAME</label>
+                    <input type="text" name="reg_username" class="cyber-input form-input" required placeholder="Choose username...">
+                </div>
+                <div>
+                    <label><i class="fa-solid fa-envelope"></i> EMAIL ADDRESS</label>
+                    <input type="email" name="reg_email" class="cyber-input form-input" required placeholder="Enter email...">
+                </div>
+                <div>
+                    <label><i class="fa-solid fa-key"></i> PASSWORD</label>
+                    <input type="password" name="reg_password" class="cyber-input form-input" required placeholder="Create password...">
+                </div>
+                <button type="submit" class="cyber-btn btn-export auth-btn"><i class="fa-solid fa-user-check"></i> REGISTER ACCOUNT</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function toggleAuthMode() {
+            const loginF = document.getElementById('loginForm');
+            const regF = document.getElementById('regForm');
+            if (regF.classList.contains('hidden')) {
+                loginF.classList.add('hidden');
+                regF.classList.remove('hidden');
+            } else {
+                regF.classList.add('hidden');
+                loginF.classList.remove('hidden');
+            }
+        }
+    </script>
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>

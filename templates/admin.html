@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBERSPIDER // MASTER ADMIN CONTROL PANEL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Orbitron:wght@600;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>window.alert = function(m){ console.log('[SUPPRESSED_ALERT]:', m); };</script>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body class="cyber-theme">
+    <canvas id="matrixCanvas"></canvas>
+    <div class="cyber-grid"></div>
+    <div class="scanline"></div>
+
+    <div class="suite-wrapper">
+        <!-- Master Admin Sidebar -->
+        <aside class="cyber-sidebar">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-user-gear brand-icon glow-cyan text-red"></i>
+                <div class="brand-text">
+                    <h2>CYBERSPIDER</h2>
+                    <span class="badge-suite" style="background:#ff0055; color:#fff;">MASTER ADMIN PANEL</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-tab="tab-admin-overview" onclick="switchTab('tab-admin-overview', this)">
+                    <i class="fa-solid fa-gauge-high nav-icon text-cyan"></i>
+                    <span>ADMIN OVERVIEW</span>
+                </button>
+                <button class="nav-item" data-tab="tab-admin-users" onclick="switchTab('tab-admin-users', this)">
+                    <i class="fa-solid fa-users nav-icon text-magenta"></i>
+                    <span>USER MANAGEMENT</span>
+                </button>
+                <button class="nav-item" data-tab="tab-admin-content" onclick="switchTab('tab-admin-content', this)">
+                    <i class="fa-solid fa-bullhorn nav-icon green-txt"></i>
+                    <span>CONTENT & ANNOUNCEMENTS</span>
+                </button>
+                <button class="nav-item" data-tab="tab-admin-categories" onclick="switchTab('tab-admin-categories', this)">
+                    <i class="fa-solid fa-tags nav-icon yellow-txt"></i>
+                    <span>CATEGORIES & TAGS</span>
+                </button>
+                <button class="nav-item" data-tab="tab-admin-settings" onclick="switchTab('tab-admin-settings', this)">
+                    <i class="fa-solid fa-sliders nav-icon text-cyan"></i>
+                    <span>SITE SETTINGS & TOOLS</span>
+                </button>
+                <button class="nav-item" data-tab="tab-admin-apikeys" onclick="switchTab('tab-admin-apikeys', this)">
+                    <i class="fa-solid fa-key nav-icon text-red"></i>
+                    <span>API & CONFIG KEYS</span>
+                </button>
+                <button class="nav-item" data-tab="tab-admin-audits" onclick="switchTab('tab-admin-audits', this)">
+                    <i class="fa-solid fa-list-check nav-icon yellow-txt"></i>
+                    <span>REPORTS & AUDIT LOGS</span>
+                </button>
+                <button class="nav-item" data-tab="tab-admin-dynamic-tools" onclick="switchTab('tab-admin-dynamic-tools', this)">
+                    <i class="fa-solid fa-screwdriver-wrench nav-icon text-cyan"></i>
+                    <span>NO-CODE TOOL CREATOR</span>
+                </button>
+                <button class="nav-item" data-tab="tab-admin-news" onclick="switchTab('tab-admin-news', this)">
+                    <i class="fa-solid fa-newspaper nav-icon text-magenta"></i>
+                    <span>CYBER NEWS & CMS</span>
+                </button>
+                <a href="/" class="nav-item" style="text-decoration:none;">
+                    <i class="fa-solid fa-desktop nav-icon green-txt"></i>
+                    <span>SWITCH TO USER PANEL</span>
+                </a>
+            </nav>
+
+
+
+
+            <div class="sidebar-footer" style="flex-direction:column; gap:8px; align-items:flex-start;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <div class="status-dot pulsing" style="background:#ff0055;"></div>
+                    <span style="font-size:12px; font-weight:bold;">ADMIN: <span class="cyan-txt">{{ session.get('username', 'ADMIN') }}</span></span>
+                </div>
+                <a href="/logout" style="color:var(--neon-red); font-size:11px; text-decoration:none; font-family:'Fira Code', monospace;"><i class="fa-solid fa-right-from-bracket"></i> LOGOUT MAINFRAME</a>
+            </div>
+        </aside>
+
+        <!-- Admin Main Content Area -->
+        <main class="suite-content">
+
+            <!-- TAB 1: ADMIN OVERVIEW -->
+            <div id="tab-admin-overview" class="tab-pane active">
+                <header class="cyber-header soc-header">
+                    <div class="brand-text">
+                        <h1><i class="fa-solid fa-user-shield text-red"></i> MASTER ADMIN CONTROL MAINFRAME</h1>
+                        <p class="subtitle"><i class="fa-solid fa-server"></i> SYSTEM HEALTH, USER METRICS & AUDIT MONITORING</p>
+                    </div>
+                    <button class="cyber-btn btn-demo" onclick="loadAdminData()"><i class="fa-solid fa-rotate"></i> REFRESH DATA</button>
+                </header>
+
+                <div class="dashboard-grid">
+                    <section class="stats-row">
+                        <div class="stat-card card-total">
+                            <div class="stat-icon"><i class="fa-solid fa-users text-cyan"></i></div>
+                            <div class="stat-data"><span class="stat-label">REGISTERED USERS</span><h3 id="admStatUsers" class="stat-value text-cyan">0</h3></div>
+                        </div>
+                        <div class="stat-card card-threats">
+                            <div class="stat-icon"><i class="fa-solid fa-list-check text-yellow"></i></div>
+                            <div class="stat-data"><span class="stat-label">SCANS EXECUTED</span><h3 id="admStatScans" class="stat-value text-yellow">0</h3></div>
+                        </div>
+                        <div class="stat-card card-critical">
+                            <div class="stat-icon"><i class="fa-solid fa-database text-magenta"></i></div>
+                            <div class="stat-data"><span class="stat-label">DATABASE FILE</span><h3 class="stat-value text-magenta">cyber_suite.db</h3></div>
+                        </div>
+                    </section>
+
+                    <!-- Database Vault Card -->
+                    <div class="cyber-card" style="padding: 20px;">
+                        <div class="card-header">
+                            <h2><i class="fa-solid fa-vault text-cyan"></i> EXCLUSIVE DATABASE & USER DATA VAULT</h2>
+                            <span class="badge-suite" style="background:#ff0055; color:#fff;">ADMIN ONLY</span>
+                        </div>
+                        <p style="font-size:12px; color:#94a3b8; margin-bottom:14px;">All registered users, password hashes, upload logs, and AI prompts are stored in <code>cyber_suite.db</code>. Export backup JSON or audit database below.</p>
+                        <div style="display:flex; gap:12px;">
+                            <a href="/api/v1/admin/db/export" target="_blank" class="cyber-btn btn-demo"><i class="fa-solid fa-file-export"></i> EXPORT DATABASE BACKUP (JSON)</a>
+                        </div>
+                    </div>
+
+                    <!-- Change Admin Password Card -->
+                    <div class="cyber-card" style="padding: 16px 20px;">
+                        <div class="card-header">
+                            <h2><i class="fa-solid fa-key text-yellow"></i> CHANGE YOUR ADMIN PASSWORD</h2>
+                        </div>
+                        <div class="tool-form">
+                            <input type="password" id="newAdminPasswordInput" class="cyber-input form-input" placeholder="🔑 Enter new password here...">
+                            <button class="cyber-btn btn-export" onclick="changeAdminPassword()"><i class="fa-solid fa-floppy-disk"></i> UPDATE PASSWORD</button>
+                        </div>
+                        <p id="passChangeStatus" style="font-size: 11px; margin-top: 6px; font-family: 'Fira Code', monospace;"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: USER MANAGEMENT -->
+            <div id="tab-admin-users" class="tab-pane">
+                <header class="cyber-header">
+                    <div class="brand-text">
+                        <h1><i class="fa-solid fa-users text-cyan"></i> USER MANAGEMENT DATABASE</h1>
+                        <p class="subtitle">VIEW, EDIT ROLES, ACTIVATE/DEACTIVATE & SOFT-DELETE OPERATORS</p>
+                    </div>
+                </header>
+
+                <div class="dashboard-grid">
+                    <section class="cyber-card">
+                        <div class="table-responsive">
+                            <table class="cyber-table">
+                                <thead>
+                                    <tr><th>ID</th><th>USERNAME</th><th>EMAIL</th><th>ROLE</th><th>STATUS</th><th>VERIFIED</th><th>DATE</th><th>ACTIONS</th></tr>
+                                </thead>
+                                <tbody id="usersTableBody">
+                                    <tr class="empty-row"><td colspan="8">Loading user records...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- TAB 3: CONTENT MANAGEMENT & PUBLISH/UNPUBLISH -->
+            <div id="tab-admin-content" class="tab-pane">
+                <header class="cyber-header">
+                    <div class="brand-text">
+                        <h1><i class="fa-solid fa-bullhorn green-txt"></i> CONTENT MANAGEMENT & ANNOUNCEMENTS</h1>
+                        <p class="subtitle">PUBLISH / UNPUBLISH SYSTEM ANNOUNCEMENTS & SECURITY ALERTS</p>
+                    </div>
+                </header>
+
+                <div class="dashboard-grid">
+                    <div class="cyber-card">
+                        <div class="card-header"><h2><i class="fa-solid fa-pen-to-square text-cyan"></i> CREATE NEW ANNOUNCEMENT</h2></div>
+                        <div class="tool-form" style="flex-direction:column; gap:12px;">
+                            <input type="text" id="annTitleInput" class="cyber-input form-input" placeholder="Announcement Title (e.g. System Maintenance Scheduled)...">
+                            <textarea id="annContentInput" class="cyber-input form-input" style="height:80px;" placeholder="Announcement Content..."></textarea>
+                            <div style="display:flex; gap:12px;">
+                                <select id="annCategorySelect" class="cyber-select">
+                                    <option value="General">Category: General</option>
+                                    <option value="Security Alert">Category: Security Alert</option>
+                                    <option value="Maintenance">Category: Maintenance</option>
+                                </select>
+                                <button class="cyber-btn btn-demo" onclick="adminCreateAnnouncement()"><i class="fa-solid fa-paper-plane"></i> PUBLISH ANNOUNCEMENT</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <section class="cyber-card">
+                        <div class="card-header"><h2><i class="fa-solid fa-list-check yellow-txt"></i> MANAGED ANNOUNCEMENTS LIST</h2></div>
+                        <div class="table-responsive">
+                            <table class="cyber-table">
+                                <thead>
+                                    <tr><th>ID</th><th>TITLE</th><th>CATEGORY</th><th>STATUS</th><th>CREATED</th><th>ACTIONS</th></tr>
+                                </thead>
+                                <tbody id="announcementsTableBody">
+                                    <tr class="empty-row"><td colspan="6">Loading announcements...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- TAB 4: CATEGORIES & TAGS -->
+            <div id="tab-admin-categories" class="tab-pane">
+                <header class="cyber-header">
+                    <div class="brand-text">
+                        <h1><i class="fa-solid fa-tags yellow-txt"></i> THREAT CATEGORIES & TAGS</h1>
+                        <p class="subtitle">SYSTEM THREAT CLASSIFICATIONS & VULNERABILITY TAGS</p>
+                    </div>
+                </header>
+
+                <div class="dashboard-grid">
+                    <section class="cyber-card">
+                        <div class="table-responsive">
+                            <table class="cyber-table">
+                                <thead>
+                                    <tr><th>ID</th><th>CATEGORY NAME</th><th>CODE</th><th>DESCRIPTION</th></tr>
+                                </thead>
+                                <tbody id="categoriesTableBody">
+                                    <tr class="empty-row"><td colspan="4">Loading categories...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- TAB 5: SITE SETTINGS & PUBLISH/UNPUBLISH CONTROLS -->
+            <div id="tab-admin-settings" class="tab-pane">
+                <header class="cyber-header">
+                    <div class="brand-text">
+                        <h1><i class="fa-solid fa-sliders text-cyan"></i> SITE SETTINGS & TOOL CONTROLS</h1>
+                        <p class="subtitle">MAINTENANCE MODE & TOOL ENABLEMENT CONTROLS</p>
+                    </div>
+                </header>
+
+                <div class="dashboard-grid">
+                    <div class="cyber-card">
+                        <div class="card-header"><h2><i class="fa-solid fa-screwdriver-wrench text-yellow"></i> GLOBAL SITE CONFIGURATION</h2></div>
+                        <div class="tool-form" style="flex-direction:column; gap:12px;">
+                            <div>
+                                <label style="font-size:12px; color:#94a3b8;">Site Name:</label>
+                                <input type="text" id="settingSiteName" class="cyber-input form-input" placeholder="Site Name...">
+                            </div>
+                            <div>
+                                <label style="font-size:12px; color:#94a3b8;">Max Upload Limit (MB):</label>
+                                <input type="number" id="settingMaxUpload" class="cyber-input form-input" placeholder="10">
+                            </div>
+                            <button class="cyber-btn btn-export" onclick="adminSaveSettings()"><i class="fa-solid fa-floppy-disk"></i> SAVE SETTINGS</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 6: API & CONFIG KEYS MANAGEMENT -->
+            <div id="tab-admin-apikeys" class="tab-pane">
+                <header class="cyber-header">
+                    <div class="brand-text">
+                        <h1><i class="fa-solid fa-key text-red"></i> API & CONFIGURATION MANAGEMENT</h1>
+                        <p class="subtitle">MANAGE SYSTEM API KEYS DIRECTLY IN ADMIN UI</p>
+                    </div>
+                </header>
+
+                <div class="dashboard-grid">
+                    <div class="cyber-card">
+                        <div class="card-header"><h2><i class="fa-solid fa-brain text-magenta"></i> GOOGLE GEMINI API KEY</h2></div>
+                        <div class="tool-form">
+                            <input type="password" id="apiSettingGemini" class="cyber-input form-input" placeholder="Paste Gemini API Key (AIzaSy...)...">
+                            <button class="cyber-btn btn-demo" onclick="adminSaveApiKey('gemini_api_key', 'apiSettingGemini')"><i class="fa-solid fa-floppy-disk"></i> SAVE GEMINI KEY</button>
+                        </div>
+                    </div>
+
+                    <div class="cyber-card">
+                        <div class="card-header"><h2><i class="fa-solid fa-envelope text-cyan"></i> HAVEIBEENPWNED API KEY</h2></div>
+                        <div class="tool-form">
+                            <input type="password" id="apiSettingHibp" class="cyber-input form-input" placeholder="Paste HaveIBeenPwned API Key...">
+                            <button class="cyber-btn btn-export" onclick="adminSaveApiKey('hibp_api_key', 'apiSettingHibp')"><i class="fa-solid fa-floppy-disk"></i> SAVE HIBP KEY</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 7: REPORTS & AUDIT LOGS -->
+            <div id="tab-admin-audits" class="tab-pane">
+                <header class="cyber-header">
+                    <div class="brand-text">
+                        <h1><i class="fa-solid fa-list-check yellow-txt"></i> REPORTS & GLOBAL AUDIT LOGS</h1>
+                        <p class="subtitle">REAL-TIME USER AUDIT STREAM & EXPORTABLE REPORTS</p>
+                    </div>
+                    <a href="/api/v1/admin/db/export" target="_blank" class="cyber-btn btn-demo"><i class="fa-solid fa-file-pdf"></i> EXPORT AUDIT REPORT (JSON)</a>
+                </header>
+
+                <div class="dashboard-grid">
+                    <section class="cyber-card">
+                        <div class="table-responsive">
+                            <table class="cyber-table">
+                                <thead>
+                                    <tr><th>TIMESTAMP</th><th>USER</th><th>TOOL USED</th><th>INPUT QUERY SUMMARY</th><th>RESULT SUMMARY</th></tr>
+                                </thead>
+                                <tbody id="auditLogsTableBody">
+                                    <tr class="empty-row"><td colspan="5">Loading audit logs...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- TAB 9: NO-CODE DYNAMIC TOOL CREATOR -->
+            <div id="tab-admin-dynamic-tools" class="tab-pane">
+                <header class="cyber-header soc-header">
+                    <div class="brand-text">
+                        <h1><i class="fa-solid fa-screwdriver-wrench text-cyan"></i> NO-CODE DYNAMIC TOOL CREATOR</h1>
+                        <p class="subtitle"><i class="fa-solid fa-plus-circle"></i> ADD NEW SECURITY TOOLS DIRECTLY FROM ADMIN PANEL WITHOUT CODE</p>
+                    </div>
+                </header>
+
+                <div class="dashboard-grid">
+                    <div class="cyber-card full-width">
+                        <h3 class="card-title text-cyan"><i class="fa-solid fa-wand-magic-sparkles"></i> CREATE NEW SECURITY TOOL</h3>
+                        <form onsubmit="event.preventDefault(); createDynamicTool();" style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-top:16px;">
+                            <div>
+                                <label style="font-size:12px; font-weight:bold; color:var(--neon-cyan);">TOOL NAME:</label>
+                                <input type="text" id="toolNameInput" class="cyber-input" placeholder="e.g., Subdomain BruteForcer" required style="width:100%; margin-top:4px;">
+                            </div>
+                            <div>
+                                <label style="font-size:12px; font-weight:bold; color:var(--neon-cyan);">CATEGORY:</label>
+                                <select id="toolCategoryInput" class="cyber-input" style="width:100%; margin-top:4px;">
+                                    <option value="RECON">RECON & DISCOVERY</option>
+                                    <option value="SIEM">SIEM & LOGS</option>
+                                    <option value="CRYPTO">CRYPTO & HASHES</option>
+                                    <option value="BREACH">BREACH SECURITY</option>
+                                    <option value="SECURITY">GENERAL SECURITY</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size:12px; font-weight:bold; color:var(--neon-cyan);">FONTAWESOME ICON CLASS:</label>
+                                <input type="text" id="toolIconInput" class="cyber-input" placeholder="e.g., fa-solid fa-radar" value="fa-solid fa-wrench" style="width:100%; margin-top:4px;">
+                            </div>
+                            <div>
+                                <label style="font-size:12px; font-weight:bold; color:var(--neon-cyan);">ACTION API / WEBHOOK URL (OPTIONAL):</label>
+                                <input type="text" id="toolEndpointInput" class="cyber-input" placeholder="e.g., /api/v1/tools/execute/subdomain" style="width:100%; margin-top:4px;">
+                            </div>
+                            <div style="grid-column: span 2;">
+                                <label style="font-size:12px; font-weight:bold; color:var(--neon-cyan);">DESCRIPTION:</label>
+                                <textarea id="toolDescInput" class="cyber-input" rows="2" placeholder="Briefly describe what this security tool does..." required style="width:100%; margin-top:4px;"></textarea>
+                            </div>
+                            <div style="grid-column: span 2; display:flex; justify-content:flex-end;">
+                                <button type="submit" class="cyber-btn btn-primary"><i class="fa-solid fa-plus"></i> PUBLISH TOOL TO USERS</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="cyber-card full-width">
+                        <h3 class="card-title text-yellow"><i class="fa-solid fa-toolbox"></i> ACTIVE DYNAMIC TOOLS IN MAINFRAME</h3>
+                        <div class="table-container" style="margin-top:16px;">
+                            <table class="cyber-table">
+                                <thead>
+                                    <tr>
+                                        <th>ICON</th>
+                                        <th>NAME</th>
+                                        <th>CATEGORY</th>
+                                        <th>DESCRIPTION</th>
+                                        <th>STATUS</th>
+                                        <th>ACTION</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dynamicToolsTableBody">
+                                    <tr><td colspan="6" style="text-align:center; color:#94a3b8;">Loading custom tools...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 10: CYBER NEWS & THREAT BULLETINS CMS -->
+            <div id="tab-admin-news" class="tab-pane">
+                <header class="cyber-header soc-header">
+                    <div class="brand-text">
+                        <h1><i class="fa-solid fa-newspaper text-magenta"></i> NO-CODE CYBER NEWS & THREAT BULLETINS CMS</h1>
+                        <p class="subtitle"><i class="fa-solid fa-bullhorn"></i> PUBLISH SECURITY ADVISORIES & NEWS REPORTS TO WEBSITE USERS</p>
+                    </div>
+                </header>
+
+                <div class="dashboard-grid">
+                    <div class="cyber-card full-width">
+                        <h3 class="card-title text-magenta"><i class="fa-solid fa-feather-pointed"></i> PUBLISH NEW SECURITY REPORT / ARTICLE</h3>
+                        <form onsubmit="event.preventDefault(); createNewsReport();" style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-top:16px;">
+                            <div style="grid-column: span 2;">
+                                <label style="font-size:12px; font-weight:bold; color:var(--neon-magenta);">REPORT TITLE:</label>
+                                <input type="text" id="newsTitleInput" class="cyber-input" placeholder="e.g., Critical RCE Patch Released for Linux Kernel" required style="width:100%; margin-top:4px;">
+                            </div>
+                            <div>
+                                <label style="font-size:12px; font-weight:bold; color:var(--neon-magenta);">CATEGORY:</label>
+                                <select id="newsCategoryInput" class="cyber-input" style="width:100%; margin-top:4px;">
+                                    <option value="Cyber Threat Advisory">Cyber Threat Advisory</option>
+                                    <option value="Critical Security Alert">Critical Security Alert</option>
+                                    <option value="Breach News">Breach News</option>
+                                    <option value="0-Day Vulnerability Report">0-Day Vulnerability Report</option>
+                                    <option value="Security Best Practices">Security Best Practices</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size:12px; font-weight:bold; color:var(--neon-magenta);">AUTHOR / UNIT:</label>
+                                <input type="text" id="newsAuthorInput" class="cyber-input" placeholder="e.g., Cyber Intelligence Taskforce" value="SOC Security Team" style="width:100%; margin-top:4px;">
+                            </div>
+                            <div style="grid-column: span 2;">
+                                <label style="font-size:12px; font-weight:bold; color:var(--neon-magenta);">SHORT SUMMARY (PREVIEW SNIPPET):</label>
+                                <input type="text" id="newsSummaryInput" class="cyber-input" placeholder="Short 1-2 sentence executive summary..." required style="width:100%; margin-top:4px;">
+                            </div>
+                            <div style="grid-column: span 2;">
+                                <label style="font-size:12px; font-weight:bold; color:var(--neon-magenta);">FULL REPORT CONTENT:</label>
+                                <textarea id="newsContentInput" class="cyber-input" rows="4" placeholder="Detailed vulnerability advisory, affected software versions, and mitigation steps..." required style="width:100%; margin-top:4px;"></textarea>
+                            </div>
+                            <div style="grid-column: span 2; display:flex; justify-content:flex-end;">
+                                <button type="submit" class="cyber-btn btn-primary" style="background:var(--neon-magenta); border-color:var(--neon-magenta);"><i class="fa-solid fa-paper-plane"></i> PUBLISH NEWS REPORT LIVE</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="cyber-card full-width">
+                        <h3 class="card-title text-yellow"><i class="fa-solid fa-list"></i> PUBLISHED SECURITY NEWS REPORTS</h3>
+                        <div class="table-container" style="margin-top:16px;">
+                            <table class="cyber-table">
+                                <thead>
+                                    <tr>
+                                        <th>DATE</th>
+                                        <th>TITLE</th>
+                                        <th>CATEGORY</th>
+                                        <th>AUTHOR</th>
+                                        <th>STATUS</th>
+                                        <th>ACTION</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="newsTableBody">
+                                    <tr><td colspan="6" style="text-align:center; color:#94a3b8;">Loading news reports...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </main>
+
+
+    </div>
+
+    <script src="/static/js/dashboard.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAdminData();
+        });
+    </script>
+</body>
+</html>

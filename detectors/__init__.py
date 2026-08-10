@@ -1,0 +1,3 @@
+"""
+LogSentinel GUI - Detectors Package
+"""
